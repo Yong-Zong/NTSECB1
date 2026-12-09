@@ -213,6 +213,25 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
   }
   facade(254,250,254,516);
   facade(253,249,511,249);
+  /* 大劇院 east front (red edge on the plan, facing the plaza): aluminium curtain wall, double-door sets, silver pilasters, granite fascia with a railing above */
+  (function(){
+    var x=wx(511),za=wz(10),zb=wz(170),len=zb-za,cz=(za+zb)/2,CHh=3.8;
+    var g=new THREE.Mesh(new THREE.BoxGeometry(.1,CHh-.4,len),glassMat);g.position.set(x,(CHh-.4)/2+.2,cz);scene.add(g);
+    var al=M(0xe9ecee,{roughness:.45,metalness:.35});
+    function ab(d,h,w,xx,y,zz,m){var b=new THREE.Mesh(new THREE.BoxGeometry(d,h,w),m||al);b.position.set(xx,y,zz);b.castShadow=true;scene.add(b);return b}
+    var n=Math.round(len/2.1);
+    for(var i=0;i<=n;i++)ab(.12,CHh-.4,.07,x,(CHh-.4)/2+.2,za+i*len/n);
+    ab(.12,.07,len,x,2.45,cz);ab(.12,.07,len,x,.22,cz);ab(.12,.07,len,x,CHh-.2,cz);
+    [wz(50),wz(125)].forEach(function(dz){
+      ab(.14,2.45,.1,x,1.22,dz-1.3);ab(.14,2.45,.1,x,1.22,dz+1.3);ab(.14,2.45,.1,x,1.22,dz);
+      ab(.14,.1,2.7,x,2.45,dz);
+      [-.12,.12].forEach(function(o){ab(.06,.22,.04,x+.08,1.05,dz+o,M(0x1d2023))});
+    });
+    [wz(25),wz(90),wz(150)].forEach(function(pz){ab(.55,CHh,.9,x+.12,CHh/2,pz,M(0xdfe3e6,{roughness:.35,metalness:.25}))});
+    var fa=new THREE.Mesh(new THREE.BoxGeometry(.6,2.6,len),graniteMat);fa.position.set(x+.1,CHh+1.3,cz);fa.castShadow=true;scene.add(fa);
+    var rl=new THREE.Mesh(new THREE.BoxGeometry(.05,.05,len),M(0x2a2d31));rl.position.set(x+.2,CHh+3.5,cz);scene.add(rl);
+    var m2=Math.round(len/1.3);for(var k=0;k<=m2;k++){var po=new THREE.Mesh(new THREE.BoxGeometry(.05,1.0,.05),M(0x2a2d31));po.position.set(x+.2,CHh+3.0,za+k*len/m2);scene.add(po)}
+  })();
 
   /* ---------- indoor tenant zone (right side of the full plan) ---------- */
   var indoorPoly=N([[783,30],[1000,30],[1330,365],[950,745],[895,740],[895,515],[783,515]]);
@@ -249,27 +268,30 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
   }
   scene.add(rectBox(736,28,953,32,H,M(0x9aa0a6)));
   facade(736,30,736,180);facade(736,240,736,515);
-  facade(736,515,848,515);facade(848,515,848,740);facade(848,740,903,745);
-  facade(953,30,1283,365);facade(1283,365,903,745);
+  facade(736,515,848,515);facade(848,515,848,740);
 
   /* glass sliding door in the east wall, in line with the aisle between the booth rows */
   var ed=new THREE.Group(),alu=M(0xe9ecee,{roughness:.5,metalness:.3});
+  var epanes=[],autoDoors=[];
   [-1.8,1.8].forEach(function(z){var p=new THREE.Mesh(new THREE.BoxGeometry(.16,2.9,.16),alu);p.position.set(0,1.45,z);ed.add(p)});
   var hd=new THREE.Mesh(new THREE.BoxGeometry(.16,.12,3.8),alu);hd.position.set(0,2.9,0);ed.add(hd);
   var tr=new THREE.Mesh(new THREE.BoxGeometry(.1,H-.4-2.9,3.6),glassMat);tr.position.set(0,2.9+(H-.4-2.9)/2,0);ed.add(tr);
-  [-.9,.9].forEach(function(z){var l=new THREE.Mesh(new THREE.BoxGeometry(.06,2.8,1.7),M(0x20323b,{transparent:true,opacity:.55,roughness:.1}));l.position.set(0,1.4,z);ed.add(l)});
+  [-.9,.9].forEach(function(z){var l=new THREE.Mesh(new THREE.BoxGeometry(.06,2.8,1.7),M(0x20323b,{transparent:true,opacity:.55,roughness:.1}));l.position.set(0,1.4,z);ed.add(l);epanes.push({m:l,sd:z<0?-1:1})});
   ed.position.set(wx(736),0,wz(210));scene.add(ed);
+  autoDoors.push({cx:wx(736),cz:wz(210),panes:epanes,open:0,edge:1.75,w:1.7});
 
   /* 大劇院 sliding door: opens east, in line with the aisle between 101/102 and 103/104 */
+  var vpanes=[];
   var vest=new THREE.Group(),vw=M(0xf3f4f5),dk=M(0x20323b,{transparent:true,opacity:.55,roughness:.1});
-  function vbox(w,h,d,x,y,z,m){var b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);shadowed(b);vest.add(b)}
+  function vbox(w,h,d,x,y,z,m){var b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);shadowed(b);vest.add(b);return b}
   vbox(1.0,3.3,.12,0,1.65,-1.74,vw);vbox(1.0,3.3,.12,0,1.65,1.74,vw);vbox(1.0,.12,3.6,0,3.36,0,vw);
   [-.46,.46].forEach(function(x){
     [-1.7,1.7].forEach(function(z){vbox(.08,2.9,.08,x,1.45,z,vw)});
     vbox(.08,.1,3.4,x,2.95,0,vw);
-    [-.85,.85].forEach(function(z){vbox(.04,2.8,1.65,x,1.4,z,dk)});
+    [-.85,.85].forEach(function(z){vpanes.push({m:vbox(.04,2.8,1.65,x,1.4,z,dk),sd:z<0?-1:1})});
   });
   vest.position.set(wx(511)+.5,0,wz(210));scene.add(vest);
+  autoDoors.push({cx:wx(511)+.5,cz:wz(210),panes:vpanes,open:0,edge:1.675,w:1.65});
 
   /* ---------- columns (granite) ---------- */
   var cols=[[344,284],[483,284],[622,140],[622,284],[622,396],[622,510],[736,60],[736,285],[736,398],[736,512]];
@@ -280,9 +302,9 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
 
   /* ---------- ceiling group ---------- */
   var ceilG=new THREE.Group();scene.add(ceilG);
-  var ceil=new THREE.Mesh(polyGeo([[253,248],[511,248],[511,90],[735,90],[735,516],[253,516]]),ceilMat);
+  var ceil=new THREE.Mesh(polyGeo([[253,248],[511,248],[511,90],[735,90],[735,516],[620,516],[620,409],[253,409]]),ceilMat);
   ceil.position.y=H;ceilG.add(ceil);
-  var ceilPoly=[[253,248],[511,248],[511,90],[735,90],[735,516],[253,516]];
+  var ceilPoly=[[253,248],[511,248],[511,90],[735,90],[735,516],[620,516],[620,409],[253,409]];
   var ceilI=new THREE.Mesh(polyGeo(indoorPoly),M(0x4a4f54,{roughness:1,side:THREE.DoubleSide}));ceilI.position.y=H+.3;ceilG.add(ceilI);
   var ductM=M(0xcfd1d2,{roughness:.9}),trackM=M(0xf4f4f2,{roughness:.6}),discM=new THREE.MeshBasicMaterial({color:0xf3ead2}),discRim=M(0xd9d2c0,{roughness:.8});
   [[760,150,960,150],[760,330,960,330],[880,160,880,440],[960,90,1180,300]].forEach(function(d){
@@ -424,7 +446,7 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
     var f=new THREE.Mesh(polyGeo(N(pts)),M(floorC,{roughness:.7}));f.position.y=.006;f.receiveShadow=true;scene.add(f);
     var tm=M(tallC,{roughness:.9}),lm=M(lowC,{roughness:.7});
     for(var i=0;i<pts.length;i++){var a=pts[i],b=pts[(i+1)%pts.length];
-      if(open.indexOf(i)>=0){if(keepLow)wallSeg(a,b,1.1,lm,.25)}else wallSeg(a,b,3.4,tm,.2);
+      if(open.indexOf(i)>=0){if(keepLow)wallSeg(a,b,1.1,lm,.25)}else wallSeg(a,b,4.5,tm,.2);
     }
   }
   function signBoard(lines,sub,bg,fg,wm,hm,x,y,thy,fs){
@@ -551,10 +573,57 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
     bx(X0,Y1-3,253,Y1+1.5,CH,M(0xf2f2f0,{roughness:.8}));
     var lk=new THREE.Mesh(new THREE.PlaneGeometry(6.0,2.2),new THREE.MeshBasicMaterial({map:lockerTex()}));lk.position.set(wx(200),1.2,wz(Y1-3.2));lk.rotation.y=Math.PI;scene.add(lk);
     bx(440,Y1-9,505,Y1-2,.45,terrMat);
+    /* theatre lobby proper (photo): navy epoxy floor and a dark faceted ceiling west of the corridor, terrazzo benches, ticket counter, lit sign */
+    var nf=new THREE.Mesh(polyGeo([[X0,Y0],[330,Y0],[330,Y1],[X0,Y1]]),M(0x1c2b4d,{roughness:.18,metalness:.1}));nf.position.y=.016;nf.receiveShadow=true;scene.add(nf);
+    var dc=new THREE.Mesh(polyGeo([[X0,Y0],[330,Y0],[330,Y1],[X0,Y1]]),M(0x2b3140,{roughness:.6,metalness:.3,side:THREE.DoubleSide}));dc.position.y=CH-.02;ceilG.add(dc);
+    [[360,234,.2],[395,228,-.3],[428,238,.5]].forEach(function(b){
+      var Q=[wx(b[0]),wz(b[1])],body=new THREE.Mesh(new THREE.BoxGeometry(2.1,.4,.8),terrMat),top=new THREE.Mesh(new THREE.BoxGeometry(2.14,.05,.84),M(0xd9b27c,{roughness:.6}));
+      body.position.set(Q[0],.2,Q[1]);top.position.set(Q[0],.43,Q[1]);body.rotation.y=top.rotation.y=b[2];body.castShadow=true;scene.add(body,top);
+    });
+    var cn=new THREE.Mesh(new THREE.BoxGeometry(3.2,1.05,.7),M(0x17233f,{roughness:.4}));cn.position.set(wx(300),.525,wz(Y0+14));cn.castShadow=true;scene.add(cn);
+    var cl=new THREE.Mesh(new THREE.PlaneGeometry(3.0,.12),new THREE.MeshBasicMaterial({color:0xffd9a0}));cl.position.set(wx(300),.2,wz(Y0+14)+.36);scene.add(cl);
+    var kk=new THREE.Mesh(new THREE.BoxGeometry(.5,1.4,.4),M(0xe8e8e6,{roughness:.4}));kk.position.set(wx(262),.7,wz(Y0+8));scene.add(kk);
+    [0,1].forEach(function(o){var bn=new THREE.Mesh(new THREE.BoxGeometry(.35,.75,.35),M(0xdcdcda,{roughness:.6}));bn.position.set(wx(254)+o*.4,.38,wz(Y0+7));scene.add(bn)});
+    var sc3=cv(256,280),g3=sc3.getContext('2d');g3.fillStyle='#f6f8ff';g3.fillRect(0,0,256,280);g3.fillStyle='#1c46d6';g3.fillRect(70,20,116,90);g3.fillStyle='#f6f8ff';g3.beginPath();g3.moveTo(128,50);g3.lineTo(150,65);g3.lineTo(128,95);g3.lineTo(106,65);g3.closePath();g3.fill();
+    g3.fillStyle='#1c2a55';g3.textAlign='center';g3.font='700 54px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';g3.fillText('大劇院',128,172);g3.font='600 24px sans-serif';g3.fillText('BIG SCREEN',128,212);g3.font='500 22px sans-serif';g3.fillText('theater',128,244);
+    var sgn=new THREE.Mesh(new THREE.PlaneGeometry(1.1,1.2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc3)}));sgn.position.set(wx(476),1.9,wz(Y0+10)+.03);scene.add(sgn);
     /* end walls beside the door, fire extinguisher, far-end glow */
     bx(509,Y0,513,184,3.3,M(0xf2f2f0));bx(509,236,513,Y1,3.3,M(0xf2f2f0));
     var fe=new THREE.Mesh(new THREE.BoxGeometry(.25,.5,.25),M(0xc4281f));fe.position.set(wx(437),.25,wz(Y0+12));scene.add(fe);
     var gl=new THREE.Mesh(new THREE.PlaneGeometry(4.4,3.0),new THREE.MeshBasicMaterial({color:0xf3f6ff}));gl.position.set(wx(X0)+.12,1.6,wz((Y0+Y1)/2));gl.rotation.y=Math.PI/2;scene.add(gl);
+  })();
+
+  /* ---------- north end of the terrace (from the photos): stairs, restroom, hydrant bay, white arch with elevator and spiral stair ---------- */
+  (function(){
+    var gm=graniteMat,wh=M(0xf2f2f0,{roughness:.7}),tile=M(0x7b7873,{roughness:.9}),WT=3.6;
+    function bx(x0,y0,x1,y1,h,m,y){var b=rectBox(x0,y0,x1,y1,h,m,y);shadowed(b);scene.add(b);return b}
+    var zf=wz(3);
+    bx(511,0,735,12,6.5-WT,gm,WT);
+    bx(511,0,735,3,WT,tile);
+    bx(548,0,553,13,WT,gm);bx(600,0,610,14,WT,gm);bx(650,0,655,14,WT,gm);
+    for(var i=0;i<10;i++)bx(548-3.7*(i+1),0,548,11,.17*(i+1),gm);
+    /* restroom door and pictogram */
+    var door=new THREE.Mesh(new THREE.BoxGeometry(.9,2.1,.05),M(0xb08a5a,{roughness:.6}));door.position.set(wx(575),1.05,zf+.03);door.castShadow=true;scene.add(door);
+    var ic=cv(128,128),g=ic.getContext('2d');g.fillStyle='#f4f4f2';g.fillRect(0,0,128,128);g.fillStyle='#2a2a2a';g.beginPath();g.arc(64,34,14,0,7);g.fill();g.beginPath();g.moveTo(64,52);g.lineTo(88,100);g.lineTo(40,100);g.closePath();g.fill();
+    var pic=new THREE.Mesh(new THREE.PlaneGeometry(.32,.32),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(ic)}));pic.position.set(wx(592),1.5,zf+.03);scene.add(pic);
+    /* hydrant box and pipes */
+    var hy=new THREE.Mesh(new THREE.BoxGeometry(.6,1.0,.22),M(0xf1efe8,{roughness:.6}));hy.position.set(wx(622),1.3,zf+.12);hy.castShadow=true;scene.add(hy);
+    var hr=new THREE.Mesh(new THREE.BoxGeometry(.34,.5,.02),M(0xc0392b));hr.position.set(wx(622),1.3,zf+.24);scene.add(hr);
+    [0,3,6].forEach(function(o){var pp=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,3.4,8),M(0x4a4d52));pp.position.set(wx(640)+o*.05,1.7,zf+.06);scene.add(pp)});
+    /* white arch with elevator and a spiral stair */
+    bx(655,0,661,14,WT+.3,wh);bx(699,0,705,14,WT+.3,wh);bx(655,0,705,14,.7,wh,3.2);bx(661,0,699,3,3.2,gm);bx(705,0,735,12,5.5,wh);
+    var el=new THREE.Mesh(new THREE.BoxGeometry(.95,2.2,.05),M(0xc9ccd0,{roughness:.3,metalness:.7}));el.position.set(wx(688),1.1,zf+.03);scene.add(el);
+    var sg=new THREE.Mesh(new THREE.PlaneGeometry(.55,1.3),new THREE.MeshBasicMaterial({color:0x3a3d42}));sg.position.set(wx(676),1.5,zf+.03);scene.add(sg);
+    var col=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,3.0,12),M(0xd8d8d6));col.position.set(wx(668),1.5,wz(8));scene.add(col);
+    for(var k=0;k<10;k++){var a=k*.55,st=new THREE.Mesh(new THREE.BoxGeometry(.55,.07,.24),gm);st.position.set(wx(668)+Math.cos(a)*.5,.2+k*.28,wz(8)+Math.sin(a)*.5);st.rotation.y=-a;st.castShadow=true;scene.add(st)}
+    /* upper terrace edge: railing and a few trees */
+    var rw=(735-511)*S,rx=wx(623),rz=wz(6);
+    var rl=new THREE.Mesh(new THREE.BoxGeometry(rw,.05,.05),M(0xe8e8e6));rl.position.set(rx,7.5,rz);scene.add(rl);
+    for(var q=0;q<=Math.round(rw/1.4);q++){var po=new THREE.Mesh(new THREE.BoxGeometry(.05,1.0,.05),M(0xe8e8e6));po.position.set(rx-rw/2+q*rw/Math.round(rw/1.4),7.0,rz);scene.add(po)}
+    [[540,-6],[600,-10],[660,-5],[720,-9]].forEach(function(t){
+      var tg=new THREE.Group(),tr=new THREE.Mesh(new THREE.CylinderGeometry(.1,.14,2.6,8),M(0x6b5238)),cr=new THREE.Mesh(new THREE.SphereGeometry(1.2,12,10),M(0x5f8a52,{roughness:1}));
+      tr.position.y=1.3;cr.position.y=3.2;tg.add(tr,cr);tg.position.set(wx(t[0]),6.5,wz(t[1]));scene.add(tg);
+    });
   })();
 
   /* ---------- plaza (公園) from the photo: pavers, white-curbed planting beds, cones; the south elevation of the building ---------- */
@@ -599,14 +668,14 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
     rcols.forEach(function(c,i){var big=i>=7,m=new THREE.Mesh(new THREE.BoxGeometry(big?1.5:1.2,H,big?1.5:1.2),graniteMat);m.position.set(wx(c[0]),H/2,wz(c[1]));shadowed(m);scene.add(m)});
     var slab=new THREE.Mesh(new THREE.BoxGeometry(rw,2.0,rd),M(0x8a8d90,{roughness:.9}));slab.position.set(wcx,H+1.02,wcz);shadowed(slab);ceilG.add(slab);
     /* sign facade on the blue line (south edge of the open concourse, x 276..620): granite lintel with the tenant sign band, roof garden behind it */
-    var BX0=276,BX1=620,BY=516,bw=(BX1-BX0)*S,bcx=wx((BX0+BX1)/2),bz=wz(BY),dep=6.0;
+    var BX0=253,BX1=620,BY=409,bw=(BX1-BX0)*S,bcx=wx((BX0+BX1)/2),bz=wz(BY),dep=6.0;
     var fas=new THREE.Mesh(new THREE.BoxGeometry(bw,H+2.0-3.3,.6),graniteMat);fas.position.set(bcx,3.3+(H+2.0-3.3)/2,bz-.3);shadowed(fas);scene.add(fas);
     var rslab=new THREE.Mesh(new THREE.BoxGeometry(bw,2.0,dep),M(0x8a8d90,{roughness:.9}));rslab.position.set(bcx,H+1.02,bz-dep/2);shadowed(rslab);ceilG.add(rslab);
     var gterr=new THREE.Mesh(new THREE.BoxGeometry(bw,.25,dep-.8),M(0x6a8f4f,{roughness:1}));gterr.position.set(bcx,H+2.12,bz-dep/2-.3);gterr.receiveShadow=true;ceilG.add(gterr);
     var rail=new THREE.Mesh(new THREE.BoxGeometry(bw,.05,.05),M(0xf0f0f0));rail.position.set(bcx,H+3.1,bz-.2);ceilG.add(rail);
     var np=Math.round(bw/2);
     for(var pz=0;pz<=np;pz++){var po=new THREE.Mesh(new THREE.BoxGeometry(.05,1.0,.05),M(0xf0f0f0));po.position.set(bcx-bw/2+pz*(bw/np),H+2.62,bz-.2);ceilG.add(po)}
-    [[300,500],[360,498],[430,500],[500,498],[570,500]].forEach(function(q,i){treeY(wx(q[0]),wz(q[1]),1.4+i%2*.3,H+2.2,ceilG)});
+    [[290,395],[350,393],[420,395],[490,393],[570,395]].forEach(function(q,i){treeY(wx(q[0]),wz(q[1]),1.4+i%2*.3,H+2.2,ceilG)});
     var sc2=cv(2048,190),g=sc2.getContext('2d'),ff='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
     g.fillStyle='#f4f4f2';g.fillRect(0,0,2048,190);g.textBaseline='middle';
     g.fillStyle='#8a8a88';g.font='500 44px '+ff;g.textAlign='left';g.fillText('B1 樓',1180,150);
@@ -615,6 +684,15 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
     g.fillStyle='#2a2a2a';g.font='700 92px '+ff;g.fillText('EXPRESS',760,100);
     g.fillStyle='#e0a000';g.font='700 104px '+ff;g.fillText('CoCo壹番屋',1330,92);
     g.fillStyle='#9b1c1c';g.font='700 104px '+ff;g.fillText('秋風軒',1810,95);
+    /* white fence and hazard stripe along the open edge of the plaza (y 516) */
+    (function(){
+      var fw=(BX1-BX0)*S,fz=wz(516)-.15,fx=wx((BX0+BX1)/2),wm=M(0xf2f2f0,{roughness:.5});
+      [.55,1.0].forEach(function(h){var r=new THREE.Mesh(new THREE.BoxGeometry(fw,.04,.04),wm);r.position.set(fx,h,fz);scene.add(r)});
+      var nf=Math.round(fw/1.5);
+      for(var k=0;k<=nf;k++){var q=new THREE.Mesh(new THREE.BoxGeometry(.05,1.05,.05),wm);q.position.set(fx-fw/2+k*(fw/nf),.52,fz);q.castShadow=true;scene.add(q)}
+      var sg=new THREE.Mesh(new THREE.BoxGeometry(fw,.012,.3),M(0x2b2b2b));sg.position.set(fx,.012,fz+.3);scene.add(sg);
+      for(var k2=0;k2<fw/.6;k2++){var o=new THREE.Mesh(new THREE.BoxGeometry(.3,.014,.3),M(0xf08a1c));o.position.set(fx-fw/2+.15+k2*.6,.013,fz+.3);scene.add(o)}
+    })();
     var st=new THREE.CanvasTexture(sc2);st.anisotropy=4;
     var band=new THREE.Mesh(new THREE.PlaneGeometry(bw-1.2,1.3),new THREE.MeshBasicMaterial({map:st}));band.position.set(bcx,4.05,bz+.02);scene.add(band);
   })();
@@ -644,7 +722,7 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
     top:{p:[14,98,.01],t:[14,0,0],ceil:false},
     eye:{p:[12,1.65,12],t:[4,1.5,-8],ceil:true},
     aisle:{p:[5,1.7,-8.42],t:[24,1.5,-8.42],ceil:true},
-    plaza:{p:[-4,8,34],t:[-2,4,13],ceil:false},
+    plaza:{p:[-4,8,30],t:[-2,4,6],ceil:false},
     lobby:{p:[1.0,1.6,-8.42],t:[-18,1.5,-8.42],ceil:true},
     b1:{p:[10.2,3.8,-7.6],t:[10.2,1.2,-13.3],ceil:false},
     b2:{p:[10.2,3.8,-9.3],t:[10.2,1.2,-3.5],ceil:false}
@@ -809,11 +887,11 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
       g.userData={legL:legL,legR:legR,armL:armL,armR:armR};
       peopleG.add(g);return g;
     }
-    var agents=[],pT=0;
+    var agents=[],pT=0;window.__agents=agents;
     /* queues in the aisle, one per booth; people stand in line facing the booth and take turns */
     var queues=[];
     [[140,1],[280,-1]].forEach(function(r){[-1.5,1.5].forEach(function(dx){
-      queues.push({x:wx(625)+dx,z0:wz(r[0])+r[1]*1.5,face:r[1],members:[],max:3});
+      queues.push({x:wx(625)+dx,z0:wz(r[0])+r[1]*1.5,face:r[1],members:[],max:4});
     })});
     function slotPos(q,k){return [q.x,q.z0+q.face*(.9+k*.8)]}
     function joinQueue(a,q,instant){
@@ -836,7 +914,7 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
       m.position.set(pos[from][0]+ox,0,pos[from][1]+oz);
       agents.push({m:m,mode:'walk',from:from,to:to,ox:ox,oz:oz,sp:.9+rnd()*.7,ph:rnd()*6.28,wait:rnd()*3,heading:0,q:null,slot:0,timer:0,qh:0});
     }
-    [2,3,2,1].forEach(function(n,qi){for(var k=0;k<n;k++){
+    [3,3,3,2].forEach(function(n,qi){for(var k=0;k<n;k++){
       var m=makePerson(),a={m:m,mode:'queued',from:'A2',to:'A2',ox:0,oz:0,sp:.9+rnd()*.7,ph:rnd()*6.28,wait:0,heading:0,q:null,slot:0,timer:0,qh:0};
       agents.push(a);joinQueue(a,queues[qi],true);
     }});
@@ -901,6 +979,15 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
     if(controls&&!walk)controls.update();
     stepWalk(now);
     if(window.__updatePeople)window.__updatePeople(now);
+    (function(){
+      var dt=Math.min(.1,(now-(window.__dT||now))/1000);window.__dT=now;
+      var pts=[];(window.__agents||[]).forEach(function(a){pts.push(a.m.position)});if(walk)pts.push(camera.position);
+      autoDoors.forEach(function(d){
+        var near=false;for(var i=0;i<pts.length;i++){if(Math.hypot(pts[i].x-d.cx,pts[i].z-d.cz)<3.0){near=true;break}}
+        d.open+=((near?1:0)-d.open)*Math.min(1,dt*5);var sc=1-.92*d.open;
+        d.panes.forEach(function(q){q.m.scale.z=sc;q.m.position.z=q.sd*(d.edge-d.w*sc/2)});
+      });
+    })();
     renderer.render(scene,camera);
     if(first){first=false;var l=document.getElementById('loading');if(l)l.remove()}
   }
