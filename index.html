@@ -420,11 +420,11 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
     var q=new THREE.Mesh(new THREE.BoxGeometry(len,h,th),m);q.position.set((A[0]+B[0])/2,h/2,(A[1]+B[1])/2);q.rotation.y=Math.atan2(-dz,dx);shadowed(q);scene.add(q);
     if(h<2){var t=new THREE.Mesh(new THREE.BoxGeometry(len+.02,.05,th+.1),M(0xe6d3b0,{roughness:.6}));t.position.set((A[0]+B[0])/2,h+.025,(A[1]+B[1])/2);t.rotation.y=q.rotation.y;shadowed(t);scene.add(t)}
   }
-  function tenant(pts,open,tallC,lowC,floorC){
+  function tenant(pts,open,tallC,lowC,floorC,keepLow){
     var f=new THREE.Mesh(polyGeo(N(pts)),M(floorC,{roughness:.7}));f.position.y=.006;f.receiveShadow=true;scene.add(f);
     var tm=M(tallC,{roughness:.9}),lm=M(lowC,{roughness:.7});
     for(var i=0;i<pts.length;i++){var a=pts[i],b=pts[(i+1)%pts.length];
-      if(open.indexOf(i)>=0)wallSeg(a,b,1.1,lm,.25);else wallSeg(a,b,3.4,tm,.2);
+      if(open.indexOf(i)>=0){if(keepLow)wallSeg(a,b,1.1,lm,.25)}else wallSeg(a,b,3.4,tm,.2);
     }
   }
   function signBoard(lines,sub,bg,fg,wm,hm,x,y,thy,fs){
@@ -491,7 +491,7 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
   });
 
   /* 肉醬 Bar: island counter in white tile, no sign */
-  tenant([[816,278],[895,278],[895,405],[816,405]],[0,1,2,3],0xf3f3ef,0xf3f3ef,0xd6d3cd);
+  tenant([[816,278],[895,278],[895,405],[816,405]],[0,1,2,3],0xf3f3ef,0xf3f3ef,0xd6d3cd,true);
 
   /* 一階堂拉麵: dark grey wall, neon sign, wooden bar counter with stools */
   tenant([[783,455],[895,455],[895,515],[783,515]],[0,1],0x4b5157,0xd9b27c,0x9a9a97);
@@ -809,32 +809,73 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
       g.userData={legL:legL,legR:legR,armL:armL,armR:armR};
       peopleG.add(g);return g;
     }
-    var agents=[];
-    for(var i=0;i<30;i++){
+    var agents=[],pT=0;
+    /* queues in the aisle, one per booth; people stand in line facing the booth and take turns */
+    var queues=[];
+    [[140,1],[280,-1]].forEach(function(r){[-1.5,1.5].forEach(function(dx){
+      queues.push({x:wx(625)+dx,z0:wz(r[0])+r[1]*1.5,face:r[1],members:[],max:3});
+    })});
+    function slotPos(q,k){return [q.x,q.z0+q.face*(.9+k*.8)]}
+    function joinQueue(a,q,instant){
+      var k=q.members.length;q.members.push(a);a.q=q;a.slot=k;
+      if(instant){var sp=slotPos(q,k);a.m.position.set(sp[0],0,sp[1]);a.mode='queued';a.timer=3+rnd()*6;a.heading=a.qh=q.face>0?Math.PI:0;a.m.rotation.y=a.heading}
+      else a.mode='toQueue';
+    }
+    function releaseHead(q){
+      var h=q.members.shift();
+      h.mode='walk';h.q=null;h.from='A2';h.to=pick(adj.A2);
+      q.members.forEach(function(m,idx){m.slot=idx;m.mode='toQueue'});
+    }
+    function tryJoin(a){
+      var open=queues.filter(function(q){return q.members.length<q.max});
+      if(!open.length)return false;
+      joinQueue(a,pick(open),false);return true;
+    }
+    for(var i=0;i<24;i++){
       var from=pick(names),to=pick(adj[from]),m=makePerson(),ox=(rnd()-.5)*1.1,oz=(rnd()-.5)*1.1;
       m.position.set(pos[from][0]+ox,0,pos[from][1]+oz);
-      agents.push({m:m,from:from,to:to,prev:null,ox:ox,oz:oz,sp:.9+rnd()*.7,ph:rnd()*6.28,wait:rnd()*3,heading:0});
+      agents.push({m:m,mode:'walk',from:from,to:to,ox:ox,oz:oz,sp:.9+rnd()*.7,ph:rnd()*6.28,wait:rnd()*3,heading:0,q:null,slot:0,timer:0,qh:0});
     }
-    var pT=0;
+    [2,3,2,1].forEach(function(n,qi){for(var k=0;k<n;k++){
+      var m=makePerson(),a={m:m,mode:'queued',from:'A2',to:'A2',ox:0,oz:0,sp:.9+rnd()*.7,ph:rnd()*6.28,wait:0,heading:0,q:null,slot:0,timer:0,qh:0};
+      agents.push(a);joinQueue(a,queues[qi],true);
+    }});
+    function rest(u){u.legL.rotation.x*=.8;u.legR.rotation.x*=.8;u.armL.rotation.x*=.8;u.armR.rotation.x*=.8}
+    function move(a,tx,tz,dt){
+      var dx=tx-a.m.position.x,dz=tz-a.m.position.z,d=Math.hypot(dx,dz);
+      if(d<.12)return true;
+      var step=Math.min(d,a.sp*dt);a.m.position.x+=dx/d*step;a.m.position.z+=dz/d*step;
+      var want=Math.atan2(dx,dz),diff=Math.atan2(Math.sin(want-a.heading),Math.cos(want-a.heading));
+      a.heading+=diff*Math.min(1,dt*6);a.m.rotation.y=a.heading;
+      var u=a.m.userData;a.ph+=a.sp*dt*5.2;var sw=Math.sin(a.ph)*.6;
+      u.legL.rotation.x=sw;u.legR.rotation.x=-sw;u.armL.rotation.x=-sw*.8;u.armR.rotation.x=sw*.8;
+      a.m.position.y=Math.abs(Math.sin(a.ph))*.025;
+      return false;
+    }
     window.__updatePeople=function(now){
       var dt=Math.min(.1,(now-pT)/1000||0);pT=now;
       if(!peopleG.visible)return;
       agents.forEach(function(a){
         var u=a.m.userData;
-        if(a.wait>0){a.wait-=dt;u.legL.rotation.x*=.8;u.legR.rotation.x*=.8;u.armL.rotation.x*=.8;u.armR.rotation.x*=.8;return}
-        var tx=pos[a.to][0]+a.ox,tz=pos[a.to][1]+a.oz,dx=tx-a.m.position.x,dz=tz-a.m.position.z,d=Math.hypot(dx,dz);
-        if(d<.2){
+        if(a.mode==='queued'){
+          rest(u);a.m.position.y=0;
+          var diff=Math.atan2(Math.sin(a.qh-a.heading),Math.cos(a.qh-a.heading));a.heading+=diff*Math.min(1,dt*6);a.m.rotation.y=a.heading;
+          if(a.slot===0){a.timer-=dt;if(a.timer<=0)releaseHead(a.q)}
+          return;
+        }
+        if(a.mode==='toQueue'){
+          var sp=slotPos(a.q,a.slot);
+          if(move(a,sp[0],sp[1],dt)){a.mode='queued';a.qh=a.q.face>0?Math.PI:0;a.timer=3+rnd()*6}
+          return;
+        }
+        if(a.wait>0){a.wait-=dt;rest(u);a.m.position.y=0;return}
+        var tx=pos[a.to][0]+a.ox,tz=pos[a.to][1]+a.oz;
+        if(move(a,tx,tz,dt)){
+          if((a.to==='A1'||a.to==='A2'||a.to==='A3')&&rnd()<.35&&tryJoin(a))return;
           var opts=adj[a.to].filter(function(n){return n!==a.from});if(!opts.length)opts=adj[a.to];
           a.from=a.to;a.to=pick(opts);
           if(rnd()<.18)a.wait=1+rnd()*4;
-          return;
         }
-        var step=Math.min(d,a.sp*dt);a.m.position.x+=dx/d*step;a.m.position.z+=dz/d*step;
-        var want=Math.atan2(dx,dz),diff=Math.atan2(Math.sin(want-a.heading),Math.cos(want-a.heading));
-        a.heading+=diff*Math.min(1,dt*6);a.m.rotation.y=a.heading;
-        a.ph+=a.sp*dt*5.2;var sw=Math.sin(a.ph)*.6;
-        u.legL.rotation.x=sw;u.legR.rotation.x=-sw;u.armL.rotation.x=-sw*.8;u.armR.rotation.x=sw*.8;
-        a.m.position.y=Math.abs(Math.sin(a.ph))*.025;
       });
     };
   })();
