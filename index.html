@@ -63,6 +63,7 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
     <button id="btnWalk" type="button" title="像街景一樣在場景裡走動">漫遊</button>
     <label class="chk"><input type="checkbox" id="chkCeil"> 天花板</label>
     <label class="chk"><input type="checkbox" id="chkLabel" checked> 標示</label>
+    <label class="chk"><input type="checkbox" id="chkPeople" checked> 人物</label>
   </div>
 </header>
 
@@ -715,7 +716,7 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
     var hits=rc.intersectObjects(scene.children,true);
     for(var i=0;i<hits.length;i++){
       var h=hits[i],o=h.object;
-      if(!o.isMesh||o===marker||!vis(o)||!h.face)continue;
+      if(!o.isMesh||o===marker||o.userData.person||!vis(o)||!h.face)continue;
       var m=o.material;if(m&&m.transparent&&m.opacity<.7)continue;
       nrm.copy(h.face.normal).transformDirection(o.matrixWorld);
       return (nrm.y>.9&&h.point.y<.6)?h.point:null;
@@ -771,6 +772,76 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
     mctx.strokeStyle='#fff';mctx.lineWidth=1.5;mctx.stroke();
   }
 
+  /* ---------- visitors: simple figures that wander along the open walkways ---------- */
+  var peopleG=new THREE.Group();scene.add(peopleG);
+  (function(){
+    var NODES={L1:[80,212],L2:[250,212],L3:[440,212],D:[511,212],A1:[545,212],A2:[650,212],A3:[720,212],E:[736,212],
+      T1:[545,60],T2:[700,60],T3:[720,140],C1:[545,300],C2:[545,420],C3:[400,420],C4:[300,420],C5:[400,330],C6:[300,330],C7:[545,500],
+      P1:[450,545],P2:[300,560],P8:[560,560],Q1:[190,580],Q2:[520,585],Q3:[190,745],Q4:[520,745],R1:[660,560],R2:[700,700],R3:[790,600],
+      W1:[748,200],W2:[748,300],W3:[748,400],H1:[892,200],H2:[892,300],H8:[892,350],H3:[892,400],H6:[950,200],H7:[950,350]};
+    var EDGES=[['L1','L2'],['L2','L3'],['L3','D'],['D','A1'],['A1','A2'],['A2','A3'],['A3','E'],['A1','T1'],['T1','T2'],['T2','T3'],['T3','A3'],
+      ['A1','C1'],['C1','C2'],['C2','C3'],['C3','C4'],['C3','C5'],['C5','C6'],['C4','C6'],['C2','C7'],['C7','P8'],['C3','P1'],['P1','P8'],['P1','P2'],
+      ['P2','Q1'],['Q1','Q3'],['Q3','Q4'],['Q4','Q2'],['Q2','P8'],['P8','R1'],['R1','R3'],['R3','R2'],['R2','Q4'],
+      ['E','W1'],['W1','W2'],['W2','W3'],['W1','H1'],['H1','H6'],['H6','H7'],['H7','H8'],['H1','H2'],['H2','H8'],['H8','H3']];
+    var adj={},pos={};
+    Object.keys(NODES).forEach(function(k){adj[k]=[];pos[k]=[wx(NODES[k][0]),wz(NODES[k][1])]});
+    EDGES.forEach(function(e){adj[e[0]].push(e[1]);adj[e[1]].push(e[0])});
+    var names=Object.keys(NODES),mats={},seed=11;
+    function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
+    function pick(a){return a[(rnd()*a.length)|0]}
+    function mat(c){return mats[c]||(mats[c]=new THREE.MeshStandardMaterial({color:c,roughness:.85}))}
+    var shirts=[0xd9534f,0x2f6fb0,0xf0c040,0x3a9a6a,0xeeeeee,0x8e5ea2,0xe58a3a,0x35393f,0x6cb7c9,0xc2578a],
+        pants=[0x2b2f3a,0x3b4a6b,0x5a4a3a,0x1f1f1f,0x6b7280,0xb8a98a],
+        skins=[0xf1c9a5,0xe0ac82,0xc68863,0x8d5a3b,0xffdfc4],hairs=[0x1c1410,0x3a2a1c,0x6a4a2a,0x8a8a8a,0x1a1a1a];
+    var gBox=new THREE.BoxGeometry(1,1,1),gHead=new THREE.SphereGeometry(1,12,10);
+    function part(g,m,sx,sy,sz,x,y,z,cast){var q=new THREE.Mesh(g,m);q.scale.set(sx,sy,sz);q.position.set(x,y,z);q.castShadow=!!cast;q.userData.person=true;return q}
+    function makePerson(){
+      var g=new THREE.Group(),sc=.9+rnd()*.18,sh=mat(pick(shirts)),pn=mat(pick(pants)),sk=mat(pick(skins));
+      var legL=new THREE.Group(),legR=new THREE.Group(),armL=new THREE.Group(),armR=new THREE.Group();
+      legL.position.set(-.09,.82,0);legR.position.set(.09,.82,0);armL.position.set(-.235,1.35,0);armR.position.set(.235,1.35,0);
+      legL.add(part(gBox,pn,.14,.82,.16,0,-.41,0));legR.add(part(gBox,pn,.14,.82,.16,0,-.41,0));
+      armL.add(part(gBox,sh,.09,.52,.11,0,-.26,0));armR.add(part(gBox,sh,.09,.52,.11,0,-.26,0));
+      g.add(legL,legR,armL,armR,
+        part(gBox,sh,.4,.56,.22,0,1.1,0,true),
+        part(gHead,sk,.11,.12,.11,0,1.52,0,true),
+        part(gHead,mat(pick(hairs)),.118,.075,.118,0,1.58,-.01));
+      g.scale.setScalar(sc);
+      g.userData={legL:legL,legR:legR,armL:armL,armR:armR};
+      peopleG.add(g);return g;
+    }
+    var agents=[];
+    for(var i=0;i<30;i++){
+      var from=pick(names),to=pick(adj[from]),m=makePerson(),ox=(rnd()-.5)*1.1,oz=(rnd()-.5)*1.1;
+      m.position.set(pos[from][0]+ox,0,pos[from][1]+oz);
+      agents.push({m:m,from:from,to:to,prev:null,ox:ox,oz:oz,sp:.9+rnd()*.7,ph:rnd()*6.28,wait:rnd()*3,heading:0});
+    }
+    var pT=0;
+    window.__updatePeople=function(now){
+      var dt=Math.min(.1,(now-pT)/1000||0);pT=now;
+      if(!peopleG.visible)return;
+      agents.forEach(function(a){
+        var u=a.m.userData;
+        if(a.wait>0){a.wait-=dt;u.legL.rotation.x*=.8;u.legR.rotation.x*=.8;u.armL.rotation.x*=.8;u.armR.rotation.x*=.8;return}
+        var tx=pos[a.to][0]+a.ox,tz=pos[a.to][1]+a.oz,dx=tx-a.m.position.x,dz=tz-a.m.position.z,d=Math.hypot(dx,dz);
+        if(d<.2){
+          var opts=adj[a.to].filter(function(n){return n!==a.from});if(!opts.length)opts=adj[a.to];
+          a.from=a.to;a.to=pick(opts);
+          if(rnd()<.18)a.wait=1+rnd()*4;
+          return;
+        }
+        var step=Math.min(d,a.sp*dt);a.m.position.x+=dx/d*step;a.m.position.z+=dz/d*step;
+        var want=Math.atan2(dx,dz),diff=Math.atan2(Math.sin(want-a.heading),Math.cos(want-a.heading));
+        a.heading+=diff*Math.min(1,dt*6);a.m.rotation.y=a.heading;
+        a.ph+=a.sp*dt*5.2;var sw=Math.sin(a.ph)*.6;
+        u.legL.rotation.x=sw;u.legR.rotation.x=-sw;u.armL.rotation.x=-sw*.8;u.armR.rotation.x=sw*.8;
+        a.m.position.y=Math.abs(Math.sin(a.ph))*.025;
+      });
+    };
+  })();
+  var chkPeople=document.getElementById('chkPeople');
+  chkPeople.addEventListener('change',function(){peopleG.visible=chkPeople.checked});
+  if(reduce){peopleG.visible=false;chkPeople.checked=false}
+
   /* ---------- loop ---------- */
   function resize(){
     var w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
@@ -788,6 +859,7 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
     }
     if(controls&&!walk)controls.update();
     stepWalk(now);
+    if(window.__updatePeople)window.__updatePeople(now);
     renderer.render(scene,camera);
     if(first){first=false;var l=document.getElementById('loading');if(l)l.remove()}
   }
