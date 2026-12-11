@@ -68,7 +68,6 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
   <div class="bar">
     <button id="btnWalk" type="button" title="像街景一樣在場景裡走動">漫遊</button>
     <label class="chk"><input type="checkbox" id="chkCeil"> 天花板</label>
-    <label class="chk"><input type="checkbox" id="chkLabel" checked> 標示</label>
     <label class="chk"><input type="checkbox" id="chkPeople" checked> 人物</label>
     <label class="chk">人流 <input type="range" id="crowd" min="0" max="46" value="46" style="width:70px;vertical-align:middle"></label>
   </div>
@@ -810,7 +809,7 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
   };
 
   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var chkCeil=document.getElementById('chkCeil'),chkLabel=document.getElementById('chkLabel'),tw=null;
+  var chkCeil=document.getElementById('chkCeil'),tw=null;
   function setCeil(v){chkCeil.checked=v;ceilG.visible=v}
   function go(name){
     if(walk)setWalk(false,true);
@@ -822,7 +821,7 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
   }
   document.getElementById('views').addEventListener('click',function(e){var b=e.target.closest('button');if(b)go(b.dataset.view)});
   chkCeil.addEventListener('change',function(){ceilG.visible=chkCeil.checked});
-  chkLabel.addEventListener('change',function(){labelG.visible=chkLabel.checked});
+  labelG.visible=false;
   setCeil(false);
   camera.position.set(views.aerial.p[0],views.aerial.p[1],views.aerial.p[2]);
   if(controls){controls.target.set(views.aerial.t[0],views.aerial.t[1],views.aerial.t[2]);controls.update()}else camera.lookAt(4,0,-2);
@@ -949,7 +948,7 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
     function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
     function pick(a){return a[(rnd()*a.length)|0]}
     /* how popular each spot is: mall-to-theatre route busiest, then the restroom end, the mall, the vending area; the park stays quiet */
-    var WT={L1:3,L2:5,L3:6,D:7,A1:6,A2:6,A3:6,E:7,T1:4,T2:4,T3:4,W1:5,W2:5,W3:5,H1:5,H2:5,H3:5,H6:5,H7:5,H8:5,V:9,M:5,R1:1.5,R3:.8};
+    var WT={L1:3,L2:5,L3:6,D:7,A1:6,A2:6,A3:6,E:7,T1:4,T2:4,T3:4,W1:5,W2:5,W3:5,H1:5,H2:5,H3:5,H6:5,H7:5,H8:5,V:9,C1:9,M:5,R1:1.5,R3:.8};
     function wOf(n){return WT[n]||.5}
     function wpick(a){var t=0,i;for(i=0;i<a.length;i++)t+=wOf(a[i]);var r=rnd()*t;for(i=0;i<a.length;i++){r-=wOf(a[i]);if(r<=0)return a[i]}return a[a.length-1]}
     function mat(c){return mats[c]||(mats[c]=new THREE.MeshStandardMaterial({color:c,roughness:.85}))}
@@ -976,21 +975,25 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
     /* queues in the aisle, one per booth; people stand in line facing the booth and take turns */
     var queues=[];
     [[140,1],[280,-1]].forEach(function(r){[-1.5,1.5].forEach(function(dx){
-      queues.push({x:wx(625)+dx,z0:wz(r[0])+r[1]*1.5,face:r[1],members:[],max:4});
+      queues.push({x:wx(625)+dx,z0:wz(r[0])+r[1]*1.5,dx:0,dz:r[1],qh:r[1]>0?Math.PI:0,node:'A2',grp:'booth',members:[],max:4});
     })});
-    function slotPos(q,k){return [q.x,q.z0+q.face*(.9+k*.8)]}
+    /* photo-booth queues (line runs east of the two SNAPPP machines) and vending queues (line runs north of the machines) */
+    function mkQ(x,z,dx,dz,node,grp){queues.push({x:x,z0:z,dx:dx,dz:dz,qh:Math.atan2(-dx,-dz),node:node,grp:grp,svc:grp==='snap'?9:3,members:[],max:4})}
+    [-1.28,1.28].forEach(function(o){mkQ(wx(483)+.63,wz(284)+o,1,0,'C1','snap')});
+    [-.9,.9].forEach(function(o){mkQ(wx(697)+o,wz(515)-.85,0,-1,'V','vend')});
+    function slotPos(q,k){var d=.9+k*.8;return [q.x+q.dx*d,q.z0+q.dz*d]}
     function joinQueue(a,q,instant){
       var k=q.members.length;q.members.push(a);a.q=q;a.slot=k;
-      if(instant){var sp=slotPos(q,k);a.m.position.set(sp[0],0,sp[1]);a.mode='queued';a.timer=3+rnd()*6;a.heading=a.qh=q.face>0?Math.PI:0;a.m.rotation.y=a.heading}
+      if(instant){var sp=slotPos(q,k);a.m.position.set(sp[0],0,sp[1]);a.mode='queued';a.timer=(a.q.svc||3)+rnd()*6;a.heading=a.qh=q.qh;a.m.rotation.y=a.heading}
       else a.mode='toQueue';
     }
     function releaseHead(q){
       var h=q.members.shift();
-      h.mode='walk';h.q=null;h.from='A2';h.to=pick(adj.A2);
+      h.mode='walk';h.q=null;h.from=q.node;h.to=wpick(adj[q.node]);
       q.members.forEach(function(m,idx){m.slot=idx;m.mode='toQueue'});
     }
-    function tryJoin(a){
-      var open=queues.filter(function(q){return q.members.length<q.max});
+    function tryJoin(a,grp){
+      var open=queues.filter(function(q){return q.grp===grp&&q.members.length<q.max});
       if(!open.length)return false;
       joinQueue(a,pick(open),false);return true;
     }
@@ -1002,6 +1005,10 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
     [3,3,3,2].forEach(function(n,qi){for(var k=0;k<n;k++){
       var m=makePerson(),a={m:m,mode:'queued',from:'A2',to:'A2',ox:0,oz:0,sp:.9+rnd()*.7,ph:rnd()*6.28,wait:0,heading:0,q:null,slot:0,timer:0,qh:0};
       agents.push(a);joinQueue(a,queues[qi],true);
+    }});
+    [2,2,2,2].forEach(function(n,qi){for(var k=0;k<n;k++){
+      var m=makePerson(),a={m:m,mode:'queued',from:'C1',to:'C1',ox:0,oz:0,sp:.9+rnd()*.7,ph:rnd()*6.28,wait:0,heading:0,q:null,slot:0,timer:0,qh:0};
+      agents.push(a);joinQueue(a,queues[4+qi],true);
     }});
     /* diners seated at the tables and bar stools of the food court */
     var seated=[],HP=Math.PI/2;
@@ -1066,13 +1073,15 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
         }
         if(a.mode==='toQueue'){
           var sp=slotPos(a.q,a.slot);
-          if(move(a,sp[0],sp[1],dt)){a.mode='queued';a.qh=a.q.face>0?Math.PI:0;a.timer=3+rnd()*6}
+          if(move(a,sp[0],sp[1],dt)){a.mode='queued';a.qh=a.q.qh;a.timer=(a.q.svc||3)+rnd()*6}
           return;
         }
         if(a.wait>0){a.wait-=dt;rest(u);a.m.position.y=0;return}
         var tt2=push(pos[a.to][0]+a.ox,pos[a.to][1]+a.oz),tx=tt2[0],tz=tt2[1];
         if(move(a,tx,tz,dt)){
-          if((a.to==='A1'||a.to==='A2'||a.to==='A3')&&rnd()<.35&&tryJoin(a))return;
+          if((a.to==='A1'||a.to==='A2'||a.to==='A3')&&rnd()<.35&&tryJoin(a,'booth'))return;
+          if(a.to==='C1'&&rnd()<.85&&tryJoin(a,'snap'))return;
+          if(a.to==='V'&&rnd()<.85&&tryJoin(a,'vend'))return;
           var opts=adj[a.to].filter(function(n){return n!==a.from});if(!opts.length)opts=adj[a.to];
           a.from=a.to;a.to=wpick(opts);
           if(rnd()<.18)a.wait=1+rnd()*4;
