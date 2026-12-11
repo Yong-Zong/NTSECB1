@@ -307,6 +307,66 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
     m.position.set(wx(p[0]),H/2,wz(p[1]));shadowed(m);scene.add(m);
   });
 
+
+  /* ---------- SNAPPP photo-sticker booths beside the column next to the theatre door (blue/white), with printed strips on the column and floor ---------- */
+  (function(){
+    var BL='#2f5bd6',cx0=wx(483),cz0=wz(284);
+    function frontTex(){
+      var c=cv(280,512),g=c.getContext('2d');
+      g.fillStyle='#f4f8ff';g.fillRect(0,0,280,512);
+      g.fillStyle=BL;g.fillRect(0,0,280,104);
+      g.fillStyle='#fff';g.textAlign='center';g.font='800 46px Arial, sans-serif';g.fillText('SNAPPP',140,64);
+      g.font='600 15px Arial, sans-serif';g.fillText('PHOTO  BOOTH',140,90);
+      g.fillStyle='#3d6cea';g.fillRect(14,124,166,330);
+      g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=2;for(var i=0;i<8;i++){g.beginPath();g.moveTo(14+i*21+10,124);g.lineTo(14+i*21+10,454);g.stroke()}
+      g.fillStyle='#0f1d4a';g.fillRect(196,130,72,104);g.fillStyle='#8fb4ff';g.font='700 15px Arial, sans-serif';g.fillText('START',232,188);
+      g.fillStyle='#e8eefc';g.fillRect(196,250,72,28);g.fillStyle=BL;g.font='700 12px Arial, sans-serif';g.fillText('PRINT',232,269);
+      g.fillStyle='#14233f';g.fillRect(204,288,56,12);
+      g.fillStyle=BL;g.fillRect(0,468,280,44);
+      var t=new THREE.CanvasTexture(c);t.anisotropy=4;return t;
+    }
+    function stripsTex(){
+      var c=cv(512,860),g=c.getContext('2d'),tints=['#ffc6dc','#bfe0ff','#fff0b3','#cfeecb','#e2d3ff','#ffd9b8'],seed=5;
+      function r(){seed=(seed*16807)%2147483647;return seed/2147483647}
+      g.fillStyle='#cfe0ff';g.fillRect(0,0,512,860);g.strokeStyle=BL;g.lineWidth=10;g.strokeRect(5,5,502,850);g.fillStyle='rgba(47,91,214,.10)';for(var q=0;q<7;q++)g.fillRect(0,q*130+20,512,56);
+      for(var i=0;i<14;i++){
+        var x=18+(i%4)*122+(r()*10),y=14+Math.floor(i/4)*210+(r()*14),rot=(r()-.5)*.25;
+        g.save();g.translate(x+50,y+95);g.rotate(rot);g.translate(-50,-95);
+        g.fillStyle='#fff';g.fillRect(0,0,100,190);g.strokeStyle='rgba(0,0,0,.12)';g.strokeRect(0,0,100,190);
+        for(var k=0;k<4;k++){g.fillStyle=tints[(i+k)%6];g.fillRect(8,8+k*42,84,38);g.fillStyle='rgba(60,60,80,.45)';g.beginPath();g.arc(36,22+k*42,7,0,7);g.arc(64,22+k*42,7,0,7);g.fill()}
+        g.fillStyle=BL;g.font='700 9px Arial, sans-serif';g.textAlign='center';g.fillText('SNAPPP',50,184);
+        g.restore();
+      }
+      var t=new THREE.CanvasTexture(c);t.anisotropy=4;return t;
+    }
+    function floorTex(){
+      var c=cv(1024,540),g=c.getContext('2d'),R=48;
+      g.fillStyle=BL;g.beginPath();g.moveTo(R,0);g.lineTo(1024-R,0);g.quadraticCurveTo(1024,0,1024,R);g.lineTo(1024,540-R);g.quadraticCurveTo(1024,540,1024-R,540);g.lineTo(R,540);g.quadraticCurveTo(0,540,0,540-R);g.lineTo(0,R);g.quadraticCurveTo(0,0,R,0);g.fill();
+      g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=6;g.setLineDash([22,14]);g.strokeRect(22,22,980,496);g.setLineDash([]);
+      g.fillStyle='#fff';g.textAlign='center';g.font='800 120px Arial, sans-serif';g.fillText('SNAPPP',512,250);
+      g.font='700 52px "Noto Sans TC","Microsoft JhengHei",sans-serif';g.fillText('拍貼機 往這裡',512,330);
+      [230,794].forEach(function(cxp){for(var i=0;i<3;i++){var y=470-i*50,x=cxp+(i%2?16:-16);g.fillStyle='rgba(255,255,255,.92)';g.beginPath();g.ellipse(x,y,12,20,0,0,7);g.fill();g.beginPath();g.ellipse(x+22,y-6,10,17,0,0,7);g.fill()}});
+      var t=new THREE.CanvasTexture(c);t.anisotropy=4;return t;
+    }
+    var ft=frontTex(),white=M(0xf4f8ff,{roughness:.35,metalness:.1}),blue=M(0x2f5bd6,{roughness:.4});
+    function booth(x,z){
+      var g=new THREE.Group();
+      var body=new THREE.Mesh(new THREE.BoxGeometry(1.1,2.1,.9),white);body.position.y=1.05;body.castShadow=true;g.add(body);
+      var cap=new THREE.Mesh(new THREE.BoxGeometry(1.14,.1,.94),blue);cap.position.y=2.15;g.add(cap);
+      var front=new THREE.Mesh(new THREE.PlaneGeometry(1.1,2.0),new THREE.MeshBasicMaterial({map:ft}));front.position.set(0,1.05,.453);g.add(front);
+      [-.552,.552].forEach(function(sx){var st=new THREE.Mesh(new THREE.BoxGeometry(.012,1.0,.6),blue);st.position.set(sx,.95,0);g.add(st)});
+      g.position.set(x,0,z);g.rotation.y=Math.PI/2;scene.add(g);
+    }
+    var xf=cx0+.18;
+    booth(xf,cz0-1.28);booth(xf,cz0+1.28);
+    /* printed strips on the east face of the column */
+    var sp=new THREE.Mesh(new THREE.PlaneGeometry(1.05,1.75),new THREE.MeshBasicMaterial({map:stripsTex(),transparent:true}));
+    sp.rotation.y=Math.PI/2;sp.position.set(cx0+.605,1.5,cz0);scene.add(sp);
+    /* one joined floor sticker area in front of both booths (top edge points to the machines) */
+    var f=new THREE.Mesh(new THREE.PlaneGeometry(3.3,1.75),new THREE.MeshBasicMaterial({map:floorTex(),transparent:true}));
+    f.rotation.order='YXZ';f.rotation.set(-Math.PI/2,Math.PI/2,0);f.position.set(cx0+1.55,.014,cz0);scene.add(f);
+  })();
+
   /* ---------- ceiling group ---------- */
   var ceilG=new THREE.Group();scene.add(ceilG);
   var ceil=new THREE.Mesh(polyGeo([[253,248],[511,248],[511,90],[735,90],[735,516],[620,516],[620,409],[253,409]]),ceilMat);
