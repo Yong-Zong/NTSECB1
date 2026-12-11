@@ -1,4 +1,9 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}[hidden]{display:none!important}</style>
 <title>B1 模型</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -48,17 +53,17 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
 </style>
 
 <header>
-  <h1>B1 櫃位模型<small>科教館本館 B1　櫃位 101–104（空櫃位）、105 販賣機與右側室內店家</small></h1>
+  <h1>科教館B1聚食光模型</h1>
   <div class="bar" id="views" role="group" aria-label="視角">
     <button data-view="aerial" class="on">鳥瞰</button>
     <button data-view="top">平面</button>
     <button data-view="eye">人視角</button>
     <button data-view="aisle">走道</button>
-    <button data-view="lobby">劇院入口</button>
-    <button data-view="door">自動門</button>
-    <button data-view="plaza">公園</button>
-    <button data-view="b1">101 · 102</button>
-    <button data-view="b2">103 · 104</button>
+    <button data-view="v101">101</button>
+    <button data-view="v102">102</button>
+    <button data-view="v103">103</button>
+    <button data-view="v104">104</button>
+    <button data-view="v105">105</button>
   </div>
   <div class="bar">
     <button id="btnWalk" type="button" title="像街景一樣在場景裡走動">漫遊</button>
@@ -479,6 +484,13 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
     var l=new THREE.Mesh(new THREE.BoxGeometry(.08,.72,.08),M(0xe9e9e6));l.position.set(x,.36,z);scene.add(l);
   }
   var chairCol=function(c){return M(c,{roughness:.7})};
+  /* table positions of the four indoor shops (full-plan px), shared by the furniture and the seated diners */
+  var TB={
+    s:[[830,55],[875,55],[920,55],[965,55],[1010,55],[830,90],[875,90],[920,90],[965,90],[830,125],[875,125],[920,125],[965,125]],
+    c:[[1070,195],[1115,195],[1070,240],[1115,240],[1070,150],[1115,150],[1160,170],[1160,215],[1205,260],[1115,285]],
+    k:[[1070,340],[1110,340],[1110,400],[1070,420],[1070,380],[1110,445],[1070,470],[1110,495],[1150,430]],
+    q:[[930,520],[975,520],[930,570],[975,570],[930,620],[975,620],[1020,570],[930,670],[975,670],[1020,520],[1065,530],[1065,575],[1020,620],[930,720]]
+  };
 
   /* 銷魂麵舖: cream walls, circular wall lights, navy noren, wooden tables with stools */
   tenant([[783,30],[1058,30],[1008,158],[990,145],[783,145]],[3],0xeadfc9,0xd6b98c,0xc9c9c6);
@@ -487,7 +499,7 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
   [[830,34],[865,34],[905,34],[940,34]].forEach(function(q,i){
     var r=i===2?.5:.25,m=new THREE.Mesh(new THREE.CircleGeometry(r,28),new THREE.MeshBasicMaterial({color:0xfff0cc})),Q=P(q[0],q[1]);m.position.set(Q[0],2.0,Q[1]+.12);scene.add(m);
   });
-  [[830,75],[875,75],[920,75],[830,115],[875,115],[920,115]].forEach(function(q){
+  TB.s.forEach(function(q){
     var Q=P(q[0],q[1]);sqTable(Q[0],Q[1],0xd9b27c);stool(Q[0]-.55,Q[1]);stool(Q[0]+.55,Q[1]);
   });
 
@@ -495,7 +507,7 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
   tenant([[1010,160],[1058,30],[1285,255],[1240,458],[1075,285],[1010,278]],[5],0xeadbb5,0xf4c321,0xcfcac0);
   placeSign(['CoCo壹番屋'],'CURRY HOUSE','#f6c21c','#a3181d',3.4,1.0,1013,219,3.0,-Math.PI/2);
   [[1030,236]].forEach(function(q){var Q=P(q[0],q[1]),cb=new THREE.Mesh(new THREE.BoxGeometry(.7,1.1,2.4),M(0xf4c321,{roughness:.5}));cb.position.set(Q[0]+.3,.55,Q[1]);shadowed(cb);scene.add(cb)});
-  [[1070,195],[1115,195],[1070,240],[1115,240]].forEach(function(q,i){
+  TB.c.forEach(function(q,i){
     var Q=P(q[0],q[1]);sqTable(Q[0],Q[1],0xcf9a5a);scene.add(chair(Q[0]-.65,Q[1],Math.PI/2,chairCol(0xd5a463),0));scene.add(chair(Q[0]+.65,Q[1],-Math.PI/2,chairCol(0xd5a463),0));
   });
 
@@ -503,14 +515,14 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
   tenant([[1008,285],[1075,285],[1240,458],[1130,565],[1075,508],[1008,508]],[5],0xd9c9ae,0xd7b98e,0xcfcdc8);
   placeSign(['韓享聚'],'SEOUL TABLE','#1b2431','#e8f1ff',3.4,1.0,1011,396,3.0,-Math.PI/2);
   (function(){var Q=P(1030,470),mo=new THREE.Mesh(new THREE.SphereGeometry(.85,24,18),M(0xeceae3,{roughness:.9}));mo.position.set(Q[0],.9,Q[1]);shadowed(mo);scene.add(mo)})();
-  [[1070,340],[1110,340],[1110,400],[1070,420]].forEach(function(q){
+  TB.k.forEach(function(q){
     var Q=P(q[0],q[1]);sqTable(Q[0],Q[1],0x35302b);scene.add(chair(Q[0]-.65,Q[1],Math.PI/2,chairCol(0xc9a86a),0));scene.add(chair(Q[0]+.65,Q[1],-Math.PI/2,chairCol(0xc9a86a),0));
   });
 
   /* 秋風軒: bamboo-style sign, low wooden rail, dark tables */
   tenant([[895,455],[1008,455],[1008,508],[1075,508],[1130,565],[950,745],[895,740]],[0,6],0xd9c9ae,0xc9a266,0xd2d0cb);
   placeSign(['秋風軒'],null,'#9b6a3a','#ffffff',3.2,.9,951,452,3.0,Math.PI);
-  [[930,520],[975,520],[930,570],[975,570],[930,620],[975,620],[1020,570],[930,670],[975,670]].forEach(function(q){
+  TB.q.forEach(function(q){
     var Q=P(q[0],q[1]);sqTable(Q[0],Q[1],0xcfcfcb,.9);scene.add(chair(Q[0]-.7,Q[1],Math.PI/2,chairCol(0x2a2d33),0));scene.add(chair(Q[0]+.7,Q[1],-Math.PI/2,chairCol(0x2a2d33),0));
   });
 
@@ -651,6 +663,7 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
     bed(360,655,150,55,-.2,2);
     bed(110,720,110,45,.1,1);
     bed(545,600,75,42,.3,1);
+    window.__beds=[[360,655,150,55,-.2],[110,720,110,45,.1],[545,600,75,42,.3]];
     function cone(x,z){
       var g=new THREE.Group(),c=new THREE.Mesh(new THREE.ConeGeometry(.17,.7,14),M(0xff6a1f,{roughness:.6}));c.position.y=.35;
       var bs=new THREE.Mesh(new THREE.BoxGeometry(.4,.04,.4),M(0x2b2b2b));bs.position.y=.02;
@@ -728,7 +741,12 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
     door:{p:[9,2.0,-5.4],t:[2.7,1.3,-8.42],ceil:true},
     lobby:{p:[1.0,1.6,-8.42],t:[-18,1.5,-8.42],ceil:true},
     b1:{p:[10.2,3.8,-7.6],t:[10.2,1.2,-13.3],ceil:false},
-    b2:{p:[10.2,3.8,-9.3],t:[10.2,1.2,-3.5],ceil:false}
+    b2:{p:[10.2,3.8,-9.3],t:[10.2,1.2,-3.5],ceil:false},
+    v101:{p:[8.7,2.6,-7.2],t:[8.7,1.3,-13.3],ceil:false},
+    v102:{p:[11.7,2.6,-7.2],t:[11.7,1.3,-13.3],ceil:false},
+    v103:{p:[8.7,2.6,-9.7],t:[8.7,1.3,-3.5],ceil:false},
+    v104:{p:[11.7,2.6,-9.7],t:[11.7,1.3,-3.5],ceil:false},
+    v105:{p:[15.2,2.6,8.2],t:[15.2,1.1,12.6],ceil:false}
   };
 
   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -858,11 +876,11 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
   (function(){
     var NODES={L1:[80,212],L2:[250,212],L3:[440,212],D:[511,212],A1:[545,212],A2:[650,212],A3:[720,212],E:[736,212],
       T1:[545,60],T2:[700,60],T3:[720,140],C1:[545,300],C2:[545,420],C3:[400,420],C4:[300,420],C5:[400,330],C6:[300,330],C7:[545,500],
-      P1:[450,545],P2:[300,560],P8:[560,560],Q1:[190,580],Q2:[520,585],Q3:[190,745],Q4:[520,745],R1:[660,560],V:[697,492],M:[716,370],R2:[700,700],R3:[790,600],
+      P1:[450,545],P2:[300,560],P8:[580,530],Q1:[170,590],Q2:[600,700],Q3:[250,745],Q4:[520,745],R1:[660,560],V:[697,492],M:[716,370],R2:[700,700],R3:[790,600],
       W1:[748,200],W2:[748,300],W3:[748,400],H1:[892,200],H2:[892,300],H8:[892,350],H3:[892,400],H6:[950,200],H7:[950,350]};
     var EDGES=[['L1','L2'],['L2','L3'],['L3','D'],['D','A1'],['A1','A2'],['A2','A3'],['A3','E'],['A1','T1'],['T1','T2'],['T2','T3'],['T3','A3'],
       ['A1','C1'],['C1','C2'],['C2','C3'],['C3','C4'],['C3','C5'],['C5','C6'],['C4','C6'],['C2','C7'],['C7','P8'],['C3','P1'],['P1','P8'],['P1','P2'],
-      ['P2','Q1'],['Q1','Q3'],['Q3','Q4'],['Q4','Q2'],['Q2','P8'],['P8','R1'],['R1','R3'],['R3','R2'],['R2','Q4'],
+      ['P2','Q1'],['Q1','Q3'],['Q3','Q4'],['Q4','Q2'],['Q2','R1'],['P8','R1'],['R1','R3'],['R3','R2'],['R2','Q4'],
       ['E','W1'],['W1','W2'],['W2','W3'],['W1','H1'],['H1','H6'],['H6','H7'],['H7','H8'],['H1','H2'],['H2','H8'],['H8','H3'],['V','C7'],['A3','M'],['M','V']];
     var adj={},pos={};
     Object.keys(NODES).forEach(function(k){adj[k]=[];pos[k]=[wx(NODES[k][0]),wz(NODES[k][1])]});
@@ -935,11 +953,11 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
       m.position.set(x,.5-.82*sc,z);m.rotation.y=ry;seated.push({u:u,m:m,ph:rnd()*6.28,r:rnd()});
     }
     function pair(list,dx){list.forEach(function(q){var Q=P(q[0],q[1]);
-      if(rnd()<.6)seat(Q[0]-dx,Q[1],HP);if(rnd()<.6)seat(Q[0]+dx,Q[1],-HP)})}
-    pair([[830,75],[875,75],[920,75],[830,115],[875,115],[920,115]],.55);
-    pair([[1070,195],[1115,195],[1070,240],[1115,240]],.65);
-    pair([[1070,340],[1110,340],[1110,400],[1070,420]],.65);
-    pair([[930,520],[975,520],[930,570],[975,570],[930,620],[975,620],[1020,570],[930,670],[975,670]],.7);
+      if(rnd()<.72)seat(Q[0]-dx,Q[1],HP);if(rnd()<.72)seat(Q[0]+dx,Q[1],-HP)})}
+    pair(TB.s,.55);
+    pair(TB.c,.65);
+    pair(TB.k,.65);
+    pair(TB.q,.7);
     (function(){var Q=P(839,486);for(var k=0;k<6;k++)if(rnd()<.6)seat(Q[0]-2.1+k*.84,Q[1]-.95,0)})();
     (function(){
       var sets=[];[870,915].forEach(function(px){[175,225,275,325,375,425].forEach(function(py){sets.push([wx(px),wz(py)])})});
@@ -950,11 +968,22 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
       });
     })();
     window.__setCrowd=function(n){for(var i=0;i<46;i++){agents[i].off=i>=n;agents[i].m.visible=i<n}seated.forEach(function(q){q.m.visible=q.r<n/46})};
+    /* planting beds are off limits: push anyone who ends up on one back to its curb */
+    function push(x,z){
+      var B=window.__beds||[];
+      for(var i=0;i<B.length;i++){
+        var b=B[i],cx=wx(b[0]),cz=wz(b[1]),a=b[2]*S+.5,c=b[3]*S+.5,r=b[4],dx=x-cx,dz=z-cz,
+            lx=dx*Math.cos(r)-dz*Math.sin(r),lz=dx*Math.sin(r)+dz*Math.cos(r),k=(lx/a)*(lx/a)+(lz/c)*(lz/c);
+        if(k<1){var f=1/Math.sqrt(Math.max(k,1e-6));lx*=f;lz*=f;x=cx+lx*Math.cos(r)+lz*Math.sin(r);z=cz-lx*Math.sin(r)+lz*Math.cos(r)}
+      }
+      return [x,z];
+    }
     function rest(u){u.legL.rotation.x*=.8;u.legR.rotation.x*=.8;u.armL.rotation.x*=.8;u.armR.rotation.x*=.8}
     function move(a,tx,tz,dt){
       var dx=tx-a.m.position.x,dz=tz-a.m.position.z,d=Math.hypot(dx,dz);
       if(d<.12)return true;
       var step=Math.min(d,a.sp*dt);a.m.position.x+=dx/d*step;a.m.position.z+=dz/d*step;
+      var pp=push(a.m.position.x,a.m.position.z);a.m.position.x=pp[0];a.m.position.z=pp[1];
       var want=Math.atan2(dx,dz),diff=Math.atan2(Math.sin(want-a.heading),Math.cos(want-a.heading));
       a.heading+=diff*Math.min(1,dt*6);a.m.rotation.y=a.heading;
       var u=a.m.userData;a.ph+=a.sp*dt*5.2;var sw=Math.sin(a.ph)*.6;
@@ -981,7 +1010,7 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
           return;
         }
         if(a.wait>0){a.wait-=dt;rest(u);a.m.position.y=0;return}
-        var tx=pos[a.to][0]+a.ox,tz=pos[a.to][1]+a.oz;
+        var tt2=push(pos[a.to][0]+a.ox,pos[a.to][1]+a.oz),tx=tt2[0],tz=tt2[1];
         if(move(a,tx,tz,dt)){
           if((a.to==='A1'||a.to==='A2'||a.to==='A3')&&rnd()<.35&&tryJoin(a))return;
           var opts=adj[a.to].filter(function(n){return n!==a.from});if(!opts.length)opts=adj[a.to];
@@ -1031,4 +1060,5 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
 })();
 </script>
 
-</body></html>
+</body>
+</html>
