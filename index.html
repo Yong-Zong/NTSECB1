@@ -463,8 +463,8 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
       var side=cabinet(null,sd<0?1:-1);side.position.set(c+sd*3.3,0,zb+face*1.5);side.rotation.y=Math.PI/2;scene.add(side);
     });
   }
-  boothPair(625,140,0,['101','102'],1);
-  boothPair(625,280,0,['103','104'],-1);
+  boothPair(622,140,0,['101','102'],1);
+  boothPair(622,284,0,['103','104'],-1);
 
   /* ---------- furniture seen in the photos ---------- */
   var yellow=M(0xf2c61a,{roughness:.6}),teal=M(0x2f6d6a,{roughness:.6}),tableTop=M(0xf4f4f2,{roughness:.5}),leg=M(0x2a2d30);
@@ -815,8 +815,8 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
   label(['公園'],wx(300),2.4,wz(655));
   label(['櫃位 105 販賣機'],wx(692),3.9,wz(489),40);
   label(['肉醬 Bar'],wx(808),2.6,wz(341),40);
-  label(['櫃位 101 · 102'],wx(625),3.9,wz(140),40);
-  label(['櫃位 103 · 104'],wx(625),3.9,wz(280),40);
+  label(['櫃位 101 · 102'],wx(622),3.9,wz(140),40);
+  label(['櫃位 103 · 104'],wx(622),3.9,wz(284),40);
 
   /* ---------- views ---------- */
   var views={
@@ -827,12 +827,12 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
     plaza:{p:[-4,8,30],t:[-2,4,6],ceil:false},
     door:{p:[9,2.0,-5.4],t:[2.7,1.3,-8.42],ceil:true},
     lobby:{p:[1.0,1.6,-8.42],t:[-18,1.5,-8.42],ceil:true},
-    b1:{p:[10.2,3.8,-7.6],t:[10.2,1.2,-13.3],ceil:false},
-    b2:{p:[10.2,3.8,-9.3],t:[10.2,1.2,-3.5],ceil:false},
-    v101:{p:[8.7,2.6,-7.2],t:[8.7,1.3,-13.3],ceil:false},
-    v102:{p:[11.7,2.6,-7.2],t:[11.7,1.3,-13.3],ceil:false},
-    v103:{p:[8.7,2.6,-9.7],t:[8.7,1.3,-3.5],ceil:false},
-    v104:{p:[11.7,2.6,-9.7],t:[11.7,1.3,-3.5],ceil:false},
+    b1:{p:[10.0,3.8,-7.6],t:[10.0,1.2,-13.3],ceil:false},
+    b2:{p:[10.0,3.8,-9.3],t:[10.0,1.2,-3.2],ceil:false},
+    v101:{p:[8.5,2.6,-7.2],t:[8.5,1.3,-13.3],ceil:false},
+    v102:{p:[11.5,2.6,-7.2],t:[11.5,1.3,-13.3],ceil:false},
+    v103:{p:[8.5,2.6,-9.7],t:[8.5,1.3,-3.2],ceil:false},
+    v104:{p:[11.5,2.6,-9.7],t:[11.5,1.3,-3.2],ceil:false},
     v105:{p:[15.2,2.6,8.2],t:[15.2,1.1,12.6],ceil:false}
   };
 
@@ -1002,8 +1002,8 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
     var agents=[],pT=0;window.__agents=agents;
     /* queues in the aisle, one per booth; people stand in line facing the booth and take turns */
     var queues=[];
-    [[140,1],[280,-1]].forEach(function(r){[-1.5,1.5].forEach(function(dx){
-      queues.push({x:wx(625)+dx,z0:wz(r[0])+r[1]*1.5,dx:0,dz:r[1],qh:r[1]>0?Math.PI:0,node:'A2',grp:'booth',members:[],max:4});
+    [[140,1],[284,-1]].forEach(function(r){[-1.5,1.5].forEach(function(dx){
+      queues.push({x:wx(622)+dx,z0:wz(r[0])+r[1]*1.5,dx:0,dz:r[1],qh:r[1]>0?Math.PI:0,node:'A2',grp:'booth',members:[],max:4});
     })});
     /* photo-booth queues (line runs east of the two SNAPPP machines) and vending queues (line runs north of the machines) */
     function mkQ(x,z,dx,dz,node,grp){queues.push({x:x,z0:z,dx:dx,dz:dz,qh:Math.atan2(-dx,-dz),node:node,grp:grp,svc:grp==='snap'?9:3,members:[],max:4})}
