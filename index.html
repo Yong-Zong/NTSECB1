@@ -174,7 +174,7 @@ footer{font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px
   }
   var floorA=new THREE.Mesh(polyGeo([[253,248],[735,248],[735,516],[253,516]]),floorMat);
   floorA.receiveShadow=true; scene.add(floorA);
-  var floorB=new THREE.Mesh(polyGeo([[511,0],[735,0],[735,248],[511,248]]),terraceMat);
+  var floorB=new THREE.Mesh(polyGeo([[511,0],[735,0],[735,248],[511,248]]),floorMat);
   floorB.position.y=0.002; floorB.receiveShadow=true; scene.add(floorB);
 
   var park=new THREE.Mesh(polyGeo([[0,516],[620,516],[620,790],[0,790]]),paverMat);
